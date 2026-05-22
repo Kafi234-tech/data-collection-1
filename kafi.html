@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Collection System</title>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        // EmailJS Public Key
+        (function() {
+            emailjs.init("3ZdTMdGD7Kwv0Z0EC"); 
+        })();
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: papayawhip; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 90%;
+            max-width: 400px;
+            background: white; 
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        /* Page 1 Buttons */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-blue {
+            background-color: #007BFF;
+            color: white; 
+        }
+        .btn-blue:hover { background-color: #0056b3; }
+        .btn-return {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-return:hover { background-color: #b02a37; }
+
+        /* Page 2 Form */
+        .form-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .btn-submit {
+            background-color: #28a745;
+            color: white;
+            font-weight: bold;
+        }
+        .btn-submit:hover { background-color: #218838; }
+
+        /* Page 3 Text */
+        .thank-you-text {
+            font-size: 28px;
+            font-style: italic;
+            font-weight: 300;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .creator-text {
+            font-size: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #888;
+            font-weight: bold;
+        }
+
+        /* Hidden Pages */
+        #page2, #page3 {
+            display: none;
+        }
+        #loading {
+            display: none;
+            color: #007BFF;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="page1">
+        <h2>Welcome</h2><br>
+        <button class="btn btn-blue" onclick="showPage('page2')">Data Collection system</button>
+        <button class="btn btn-return" onclick="closeApp()">Return</button>
+    </div>
+
+    <div class="container" id="page2">
+        <h3>Fill The Information</h3><br>
+        <form id="dataForm">
+            <div class="form-group">
+                <label>Your Name:</label>
+                <input type="text" id="name" required>
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <label>Designation:</label>
+                <input type="text" id="designation" required>
+            </div>
+            <div class="form-group">
+                <label>Upload your photo:</label>
+                <input type="file" id="photo" accept="image/*" required>
+            </div>
+            <button type="submit" class="btn btn-submit">Submit</button>
+            <p id="loading">Submitting & Uploading Image, please wait...</p>
+        </form>
+    </div>
+
+    <div class="container" id="page3">
+        <div class="thank-you-text">Thank you for your response.</div>
+        <div class="creator-text">an AS KAFI creation</div>
+    </div>
+
+    <script>
+        // --- আপনার সেটিংসগুলো এখানে বসান ---
+        const YOUR_WHATSAPP_NUMBER = "+8801313548895"; // কান্ট্রি কোডসহ হোয়াটসঅ্যাপ নম্বর
+        const IMGBB_API_KEY = "6f8d881a08d9607a1c3999c8698e1c3d"; // আপনার Imgbb API Key এখানে বসাবেন
+        
+        const EMAILJS_SERVICE_ID = "service_18ahae9";
+        const EMAILJS_TEMPLATE_ID = "template_g71ml9g";
+
+        function showPage(pageId) {
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('page2').style.display = 'none';
+            document.getElementById('page3').style.display = 'none';
+            document.getElementById(pageId).style.display = 'block';
+        }
+
+        function closeApp() {
+            if(confirm("Are you sure you want to exit?")) {
+                document.body.innerHTML = "<h2 style='text-align:center; margin-top:20%;'>You have left the page.</h2>";
+            }
+        }
+
+        // EmailJS এর জন্য ছবি ছোট করার ফাংশন
+        function compressImageForEmail(file, callback) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function(event) {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 400; 
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = MAX_WIDTH;
+                    canvas.height = img.height * scaleSize;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const base64String = canvas.toDataURL('image/jpeg', 0.6);
+                    callback(base64String);
+                }
+            }
+        }
+
+        document.getElementById('dataForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value.trim().toLowerCase(); 
+            const designation = document.getElementById('designation').value;
+            const photoFile = document.getElementById('photo').files[0];
+
+            // --- ডুপ্লিকেট ইমেইল চেক ---
+            let submittedEmails = JSON.parse(localStorage.getItem('kafi_submitted_emails')) || [];
+            if (submittedEmails.includes(email)) {
+                alert("This email has already submitted a response! You cannot submit twice.");
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.querySelector('.btn-submit').style.display = 'none';
+
+            // ১. প্রথমে ইমেইলের জন্য ইমেজ কম্প্রেস করে পাঠিয়ে দেওয়া হবে
+            compressImageForEmail(photoFile, function(compressedImage) {
+                const emailParams = {
+                    user_name: name,
+                    user_email: email,
+                    designation: designation,
+                    image_data: compressedImage
+                };
+                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, emailParams);
+            });
+
+            // ২. এবার অরিজিনাল ছবি Imgbb সার্ভারে আপলোড করা হবে লাইভ লিংকের জন্য
+            const formData = new FormData();
+            formData.append("image", photoFile);
+
+            fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(result => {
+                if(result.success) {
+                    const originalImageUrl = result.data.url; // অরিজিনাল রেজুলেশন ছবির লাইভ লিংক
+
+                    // সফল সাবমিট ইমেইল লক করা
+                    submittedEmails.push(email);
+                    localStorage.setItem('kafi_submitted_emails', JSON.stringify(submittedEmails));
+
+                    // হোয়াটসঅ্যাপ মেসেজ পাঠানো
+                    sendWhatsAppMessage(name, email, designation, originalImageUrl);
+                } else {
+                    alert("Image upload failed. Sending text only to WhatsApp.");
+                    sendWhatsAppMessage(name, email, designation, "No Link Available");
+                }
+            })
+            .catch(error => {
+                console.error("Error uploading image:", error);
+                sendWhatsAppMessage(name, email, designation, "No Link Available");
+            });
+        });
+
+        function sendWhatsAppMessage(name, email, designation, imageUrl) {
+            const msgText = `*🔥 New Response Collected! 🔥*%0A%0A` +
+                            `👤 *Name:* ${name}%0A` +
+                            `📧 *Email:* ${email}%0A` +
+                            `💼 *Designation:* ${designation}%0A%0A` +
+                            `🖼️ *Original Photo Link:* ${imageUrl}`;
+
+            const whatsappUrl = `https://wa.me/${YOUR_WHATSAPP_NUMBER}?text=${msgText}`;
+            window.open(whatsappUrl, '_blank');
+            showPage('page3');
+        }
+    </script>
+</body>
+</html>
